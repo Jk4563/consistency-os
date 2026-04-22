@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>ConsistencyOS — Data Flow Diagram</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#040608;color:#d8e8f5;font-family:'Outfit',sans-serif;padding:2rem;min-height:100vh;}
+h1{font-size:1.6rem;font-weight:800;letter-spacing:-0.03em;margin-bottom:4px;}
+h1 span{color:#00cfff;}
+.sub{font-size:0.8rem;color:#7a9ab5;margin-bottom:2rem;font-family:'JetBrains Mono',monospace;}
+
+.section{margin-bottom:2.5rem;}
+.section h2{font-size:1rem;font-weight:700;color:#00cfff;font-family:'JetBrains Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:1rem;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.07);}
+
+/* DFD SVG diagram */
+.dfd-container{background:#080c12;border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:1.5rem;overflow-x:auto;margin-bottom:1.5rem;}
+
+/* Storage table */
+.table{width:100%;border-collapse:collapse;}
+.table th{background:#0d1420;font-family:'JetBrains Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;color:#3d5570;padding:8px 12px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.07);}
+.table td{padding:9px 12px;font-size:0.8rem;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:top;}
+.table tr:last-child td{border-bottom:none;}
+.table tr:hover td{background:rgba(255,255,255,0.02);}
+.key{font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:#00cfff;background:rgba(0,207,255,0.08);padding:2px 7px;border-radius:4px;}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-family:'JetBrains Mono',monospace;font-size:0.6rem;font-weight:600;letter-spacing:0.08em;}
+.b-ls{background:rgba(31,212,122,0.1);border:1px solid rgba(31,212,122,0.25);color:#1fd47a;}
+.b-mem{background:rgba(155,114,245,0.1);border:1px solid rgba(155,114,245,0.25);color:#9b72f5;}
+.b-api{background:rgba(0,207,255,0.1);border:1px solid rgba(0,207,255,0.25);color:#00cfff;}
+
+.flow-row{display:flex;align-items:center;gap:0;margin-bottom:10px;}
+.fnode{background:#0d1420;border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:8px 14px;font-size:0.78rem;font-weight:600;white-space:nowrap;}
+.fnode.user{border-color:rgba(0,207,255,0.3);color:#00cfff;}
+.fnode.process{border-color:rgba(155,114,245,0.3);color:#9b72f5;}
+.fnode.store{border-color:rgba(31,212,122,0.3);color:#1fd47a;}
+.fnode.ext{border-color:rgba(245,166,35,0.3);color:#f5a623;}
+.arrow{display:flex;align-items:center;gap:0;padding:0 4px;color:#3d5570;font-size:0.7rem;flex:1;min-width:60px;}
+.arrow::before{content:'';flex:1;height:1px;background:rgba(255,255,255,0.1);}
+.arrow::after{content:'▶';font-size:0.55rem;color:#3d5570;}
+.albl{font-family:'JetBrains Mono',monospace;font-size:0.55rem;color:#3d5570;padding:0 5px;white-space:nowrap;}
+</style>
+</head>
+<body>
+<h1><span>Consistency</span>OS — Data Flow Diagram</h1>
+<div class="sub">// where data comes from, where it goes, and where it lives</div>
+
+<!-- LEVEL 0 DFD -->
+<div class="section">
+  <h2>Level 0 — Context Diagram</h2>
+  <div class="dfd-container">
+    <svg width="100%" viewBox="0 0 800 200" xmlns="http://www.w3.org/2000/svg" style="max-width:800px;display:block;margin:0 auto;">
+      <!-- User -->
+      <ellipse cx="80" cy="100" rx="65" ry="35" fill="#080c12" stroke="#00cfff" stroke-width="1.5"/>
+      <text x="80" y="96" text-anchor="middle" fill="#00cfff" font-family="Outfit" font-size="12" font-weight="700">User</text>
+      <text x="80" y="112" text-anchor="middle" fill="#7a9ab5" font-family="JetBrains Mono" font-size="9">(Browser)</text>
+
+      <!-- Main Process -->
+      <rect x="280" y="55" width="240" height="90" rx="12" fill="#080c12" stroke="#9b72f5" stroke-width="1.5"/>
+      <text x="400" y="95" text-anchor="middle" fill="#9b72f5" font-family="Outfit" font-size="13" font-weight="700">ConsistencyOS</text>
+      <text x="400" y="113" text-anchor="middle" fill="#7a9ab5" font-family="JetBrains Mono" font-size="9">Habit Tracker App</text>
+      <text x="400" y="130" text-anchor="middle" fill="#3d5570" font-family="JetBrains Mono" font-size="8">index.html + js/*.js</text>
+
+      <!-- Claude API -->
+      <ellipse cx="720" cy="100" rx="65" ry="35" fill="#080c12" stroke="#f5a623" stroke-width="1.5"/>
+      <text x="720" y="96" text-anchor="middle" fill="#f5a623" font-family="Outfit" font-size="12" font-weight="700">Claude API</text>
+      <text x="720" y="112" text-anchor="middle" fill="#7a9ab5" font-family="JetBrains Mono" font-size="9">Anthropic</text>
+
+      <!-- Arrows: User → App -->
+      <line x1="145" y1="100" x2="278" y2="100" stroke="rgba(0,207,255,0.4)" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="212" y="92" text-anchor="middle" fill="#3d5570" font-family="JetBrains Mono" font-size="8">Habit toggles, notes</text>
+      <!-- App → User -->
+      <line x1="280" y1="115" x2="148" y2="115" stroke="rgba(0,207,255,0.4)" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="214" y="130" text-anchor="middle" fill="#3d5570" font-family="JetBrains Mono" font-size="8">Charts, progress, UI</text>
+
+      <!-- App → Claude -->
+      <line x1="520" y1="90" x2="653" y2="90" stroke="rgba(245,166,35,0.4)" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="586" y="82" text-anchor="middle" fill="#3d5570" font-family="JetBrains Mono" font-size="8">Habit context data</text>
+      <!-- Claude → App -->
+      <line x1="655" y1="110" x2="522" y2="110" stroke="rgba(245,166,35,0.4)" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="588" y="128" text-anchor="middle" fill="#3d5570" font-family="JetBrains Mono" font-size="8">AI coaching response</text>
+
+      <defs>
+        <marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L6,3 z" fill="rgba(100,130,160,0.6)"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+</div>
+
+<!-- LEVEL 1 DFD -->
+<div class="section">
+  <h2>Level 1 — Data Flow Detail</h2>
+  <div class="dfd-container">
+    <svg width="100%" viewBox="0 0 900 480" xmlns="http://www.w3.org/2000/svg" style="max-width:900px;display:block;margin:0 auto;">
+      <defs>
+        <marker id="a2" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="rgba(100,130,160,0.5)"/></marker>
+      </defs>
+
+      <!-- ACTORS LEFT -->
+      <!-- Admin -->
+      <ellipse cx="75" cy="80" rx="60" ry="28" fill="#080c12" stroke="#f5545f" stroke-width="1.5"/>
+      <text x="75" y="76" text-anchor="middle" fill="#f5545f" font-family="Outfit" font-size="11" font-weight="700">Admin</text>
+      <text x="75" y="92" text-anchor="middle" fill="#7a9ab5" font-family="JetBrains Mono" font-size="8">admin.html</text>
+
+      <!-- User -->
+      <ellipse cx="75" cy="200" rx="60" ry="28" fill="#080c12" stroke="#00cfff" stroke-width="1.5"/>
+      <text x="75" y="196" text-anchor="middle" fill="#00cfff" font-family="Outfit" font-size="11" font-weight="700">User</text>
+      <text x="75" y="212" text-anchor="middle" fill="#7a9ab5" font-family="JetBrains Mono" font-size="8">login.html</text>
+
+      <!-- PROCESSES MIDDLE -->
+      <!-- P1: Auth -->
+      <rect x="200" y="55" width="140" height="50" rx="8" fill="#080c12" stroke="#f5545f" stroke-width="1.5"/>
+      <text x="270" y="78" text-anchor="middle" fill="#f5545f" font-family="Outfit" font-size="11" font-weight="600">P1: Auth Manager</text>
+      <text x="270" y="94" text-anchor="middle" fill="#7a9ab5" font-family="JetBrains Mono" font-size="8">auth.js</text>
+
+      <!-- P2: App Core -->
+      <rect x="200" y="175" width="140" height="50" rx="8" fill="#080c12" stroke="#9b72f5" stroke-width="1.5"/>
+      <text x="270" y="198" text-anchor="middle" fill="#9b72f5" font-family="Outfit" font-size="11" font-weight="600">P2: App Core</text>
+      <text x="270" y="214" text-anchor="middle" fill="#7a9ab5" font-family="JetBrains Mono" font-size="8">app.js</text>
+
+      <!-- P3: Habit Tracker -->
+      <rect x="200" y="295" width="140" height="50" rx="8" fill="#080c12" stroke="#1fd47a" stroke-width="1.5"/>
+      <text x="270" y="318" text-anchor="middle" fill="#1fd47a" font-family="Outfit" font-size="11" font-weight="600">P3: Habit Engine</text>
+      <text x="270" y="334" text-anchor="middle" fill="#7a9ab5" font-family="JetBrains Mono" font-size="8">app.js</text>
+
+      <!-- P4: AI Coach -->
+      <rect x="200" y="400" width="140" height="50" rx="8" fill="#080c12" stroke="#f5a623" stroke-width="1.5"/>
+      <text x="270" y="423" text-anchor="middle" fill="#f5a623" font-family="Outfit" font-size="11" font-weight="600">P4: AI Coach</text>
+      <text x="270" y="439" text-anchor="middle" fill="#7a9ab5" font-family="JetBrains Mono" font-size="8">chat.js</text>
+
+      <!-- DATA STORES RIGHT -->
+      <!-- D1: Users -->
+      <rect x="440" y="55" width="180" height="45" rx="6" fill="#080c12" stroke="rgba(245,84,95,0.5)" stroke-width="1"/>
+      <line x1="440" y1="68" x2="620" y2="68" stroke="rgba(245,84,95,0.3)" stroke-width="1"/>
+      <text x="450" y="63" fill="#3d5570" font-family="JetBrains Mono" font-size="8">D1</text>
+      <text x="530" y="83" text-anchor="middle" fill="#f5545f" font-family="Outfit" font-size="11" font-weight="600">Users Store</text>
+      <text x="530" y="96" text-anchor="middle" fill="#3d5570" font-family="JetBrains Mono" font-size="8">localStorage: cos_users</text>
+
+      <!-- D2: Session -->
+      <rect x="440" y="175" width="180" height="45" rx="6" fill="#080c12" stroke="rgba(0,207,255,0.5)" stroke-width="1"/>
+      <line x1="440" y1="188" x2="620" y2="188" stroke="rgba(0,207,255,0.3)" stroke-width="1"/>
+      <text x="450" y="183" fill="#3d5570" font-family="JetBrains Mono" font-size="8">D2</text>
+      <text x="530" y="203" text-anchor="middle" fill="#00cfff" font-family="Outfit" font-size="11" font-weight="600">Active Session</text>
+      <text x="530" y="216" text-anchor="middle" fill="#3d5570" font-family="JetBrains Mono" font-size="8">localStorage: cos_auth</text>
+
+      <!-- D3: App Data -->
+      <rect x="440" y="295" width="180" height="45" rx="6" fill="#080c12" stroke="rgba(31,212,122,0.5)" stroke-width="1"/>
+      <line x1="440" y1="308" x2="620" y2="308" stroke="rgba(31,212,122,0.3)" stroke-width="1"/>
+      <text x="450" y="303" fill="#3d5570" font-family="JetBrains Mono" font-size="8">D3</text>
+      <text x="530" y="323" text-anchor="middle" fill="#1fd47a" font-family="Outfit" font-size="11" font-weight="600">App Data</text>
+      <text x="530" y="336" text-anchor="middle" fill="#3d5570" font-family="JetBrains Mono" font-size="8">localStorage: cos_v3_{email}</text>
+
+      <!-- D4: Claude API -->
+      <rect x="440" y="400" width="180" height="45" rx="6" fill="#080c12" stroke="rgba(245,166,35,0.5)" stroke-width="1"/>
+      <line x1="440" y1="413" x2="620" y2="413" stroke="rgba(245,166,35,0.3)" stroke-width="1"/>
+      <text x="450" y="408" fill="#3d5570" font-family="JetBrains Mono" font-size="8">D4</text>
+      <text x="530" y="428" text-anchor="middle" fill="#f5a623" font-family="Outfit" font-size="11" font-weight="600">Claude API</text>
+      <text x="530" y="441" text-anchor="middle" fill="#3d5570" font-family="JetBrains Mono" font-size="8">api.anthropic.com/v1/messages</text>
+
+      <!-- ARROWS -->
+      <!-- Admin → P1 -->
+      <line x1="135" y1="80" x2="198" y2="80" stroke="rgba(245,84,95,0.5)" stroke-width="1.5" marker-end="url(#a2)"/>
+      <text x="167" y="74" text-anchor="middle" fill="#3d5570" font-family="JetBrains Mono" font-size="7">manage users</text>
+
+      <!-- User → P1 (login) -->
+      <line x1="135" y1="185" x2="198" y2="92" stroke="rgba(0,207,255,0.4)" stroke-width="1.5" marker-end="url(#a2)"/>
+      <text x="155" y="145" text-anchor="middle" fill="#3d5570" font-family="JetBrains Mono" font-size="7">credentials</text>
+
+      <!-- User → P2 -->
+      <line x1="135" y1="205" x2="198" y2="205" stroke="rgba(0,207,255,0.4)" stroke-width="1.5" marker-end="url(#a2)"/>
+
+      <!-- P1 ↔ D1 -->
+      <line x1="340" y1="77" x2="438" y2="77" stroke="rgba(245,84,95,0.4)" stroke-width="1.5" marker-end="url(#a2)"/>
+      <text x="389" y="71" text-anchor="middle" fill="#3d5570" font-family="JetBrains Mono" font-size="7">read/write users</text>
+      <line x1="438" y1="90" x2="340" y2="90" stroke="rgba(245,84,95,0.4)" stroke-width="1.5" marker-end="url(#a2)"/>
+
+      <!-- P1 → D2 -->
+      <line x1="340" y1="95" x2="438" y2="190" stroke="rgba(0,207,255,0.4)" stroke-width="1.5" marker-end="url(#a2)"/>
+      <text x="410" y="158" text-anchor="middle" fill="#3d5570" font-family="JetBrains Mono" font-size="7">set session</text>
+
+      <!-- P2 ↔ D2 -->
+      <line x1="340" y1="197" x2="438" y2="197" stroke="rgba(0,207,255,0.4)" stroke-width="1.5" marker-end="url(#a2)"/>
+      <text x="389" y="191" text-anchor="middle" fill="#3d5570" font-family="JetBrains Mono" font-size="7">verify session</text>
+
+      <!-- P2 → P3 -->
+      <line x1="270" y1="225" x2="270" y2="293" stroke="rgba(155,114,245,0.4)" stroke-width="1.5" marker-end="url(#a2)"/>
+      <text x="285" y="263" fill="#3d5570" font-family="JetBrains Mono" font-size="7">boot()</text>
+
+      <!-- P3 ↔ D3 -->
+      <line x1="340" y1="315" x2="438" y2="315" stroke="rgba(31,212,122,0.4)" stroke-width="1.5" marker-end="url(#a2)"/>
+      <text x="389" y="308" text-anchor="middle" fill="#3d5570" font-family="JetBrains Mono" font-size="7">saveData()</text>
+      <line x1="438" y1="328" x2="340" y2="328" stroke="rgba(31,212,122,0.4)" stroke-width="1.5" marker-end="url(#a2)"/>
+      <text x="389" y="342" text-anchor="middle" fill="#3d5570" font-family="JetBrains Mono" font-size="7">loadData()</text>
+
+      <!-- P3 → P4 -->
+      <line x1="270" y1="345" x2="270" y2="398" stroke="rgba(245,166,35,0.4)" stroke-width="1.5" marker-end="url(#a2)"/>
+      <text x="285" y="377" fill="#3d5570" font-family="JetBrains Mono" font-size="7">context</text>
+
+      <!-- P4 ↔ D4 -->
+      <line x1="340" y1="422" x2="438" y2="422" stroke="rgba(245,166,35,0.4)" stroke-width="1.5" marker-end="url(#a2)"/>
+      <text x="389" y="415" text-anchor="middle" fill="#3d5570" font-family="JetBrains Mono" font-size="7">POST /v1/messages</text>
+      <line x1="438" y1="435" x2="340" y2="435" stroke="rgba(245,166,35,0.4)" stroke-width="1.5" marker-end="url(#a2)"/>
+      <text x="389" y="449" text-anchor="middle" fill="#3d5570" font-family="JetBrains Mono" font-size="7">AI response</text>
+
+    </svg>
+  </div>
+</div>
+
+<!-- DATA STORAGE TABLE -->
+<div class="section">
+  <h2>Data Storage Reference</h2>
+  <div style="background:#080c12;border:1px solid rgba(255,255,255,0.07);border-radius:16px;overflow:hidden;">
+    <table class="table">
+      <thead>
+        <tr><th>localStorage Key</th><th>Type</th><th>Contains</th><th>Who Reads/Writes</th><th>Lifetime</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="key">cos_users</span></td>
+          <td><span class="badge b-ls">localStorage</span></td>
+          <td>Array of all user accounts: { email, name, pass (plain), role, created, lastLogin }</td>
+          <td>auth.js, admin.html</td>
+          <td>Permanent until admin deletes user</td>
+        </tr>
+        <tr>
+          <td><span class="key">cos_auth</span></td>
+          <td><span class="badge b-ls">localStorage</span></td>
+          <td>Currently logged-in user: { email, name, role }</td>
+          <td>auth.js (read everywhere)</td>
+          <td>Until logout or browser clear</td>
+        </tr>
+        <tr>
+          <td><span class="key">cos_v3_{email}</span></td>
+          <td><span class="badge b-ls">localStorage</span></td>
+          <td>All app data per user: { days, timer.sessions[], notes{}, notebooks[], specials{}, weeklyReviews{} }</td>
+          <td>app.js, notes.js, timer.js</td>
+          <td>Permanent — survives logout, per user</td>
+        </tr>
+        <tr>
+          <td><span class="key">cos_admin_log</span></td>
+          <td><span class="badge b-ls">localStorage</span></td>
+          <td>Admin activity log array: [{ msg, ts }]</td>
+          <td>admin.html only</td>
+          <td>Cleared manually by admin</td>
+        </tr>
+        <tr>
+          <td><span class="key">Anthropic Claude API</span></td>
+          <td><span class="badge b-api">External API</span></td>
+          <td>AI responses for chat & weekly review — NOT stored locally, only in memory (chatHist[])</td>
+          <td>chat.js, app.js (generateWeeklyReview)</td>
+          <td>In-memory only, lost on page refresh</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- AUTH FLOW -->
+<div class="section">
+  <h2>Authentication Flow (Invite-Only)</h2>
+  <div style="display:flex;flex-direction:column;gap:10px;background:#080c12;border:1px solid rgba(255,255,255,0.07);border-radius:16px;padding:1.5rem;">
+    <div class="flow-row"><div class="fnode user">Admin visits admin.html</div><div class="arrow"><span class="albl">enters admin password</span></div><div class="fnode process">Admin Panel</div><div class="arrow"><span class="albl">creates user account</span></div><div class="fnode store">cos_users [ ]</div></div>
+    <div style="height:1px;background:rgba(255,255,255,0.05);margin:4px 0;"></div>
+    <div class="flow-row"><div class="fnode user">User visits login.html</div><div class="arrow"><span class="albl">email + password</span></div><div class="fnode process">doLogin() in auth.js</div><div class="arrow"><span class="albl">match found?</span></div><div class="fnode store">cos_users lookup</div></div>
+    <div class="flow-row" style="padding-left:280px;"><div class="fnode store">cos_auth = { email, name }</div><div class="arrow"><span class="albl">redirect to</span></div><div class="fnode user">index.html (app)</div></div>
+    <div style="height:1px;background:rgba(255,255,255,0.05);margin:4px 0;"></div>
+    <div class="flow-row"><div class="fnode user">index.html loads</div><div class="arrow"><span class="albl">checks cos_auth</span></div><div class="fnode process">getUser()</div><div class="arrow"><span class="albl">no session?</span></div><div class="fnode user">redirect → login.html</div></div>
+  </div>
+  <div style="margin-top:1rem;background:rgba(245,84,95,0.06);border:1px solid rgba(245,84,95,0.2);border-radius:10px;padding:1rem;font-size:0.78rem;color:#fca5a5;line-height:1.7;">
+    ⚠️ <strong>Security Note:</strong> This app uses <strong>localStorage</strong> for all storage — it works fully offline/client-side with no server. Passwords are stored in plain text in the browser. This is fine for a private tool on trusted devices. For production on the web, you'd want to move user accounts to a backend (Firebase, Supabase, etc.) with proper password hashing.
+  </div>
+</div>
+
+</body>
+</html>

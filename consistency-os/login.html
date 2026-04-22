@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ConsistencyOS — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/app.css"/>
+<style>
+body{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1rem;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 90% 60% at 10% -10%,rgba(0,207,255,0.04),transparent),radial-gradient(ellipse 70% 50% at 90% 110%,rgba(155,114,245,0.04),transparent);pointer-events:none;}
+.auth-wrap{width:100%;max-width:400px;position:relative;z-index:1;}
+.auth-brand{text-align:center;margin-bottom:2rem;}
+.auth-brand .sup{font-family:'JetBrains Mono',monospace;font-size:0.58rem;letter-spacing:0.25em;color:var(--cyan);text-transform:uppercase;}
+.auth-brand h1{font-size:2.4rem;font-weight:800;letter-spacing:-0.04em;margin-top:4px;}
+.auth-brand h1 em{color:var(--cyan);font-style:normal;}
+.auth-brand .tagline{font-size:0.78rem;color:var(--txt2);margin-top:6px;}
+.auth-card{background:var(--s1);border:1px solid var(--b2);border-radius:20px;padding:2rem;}
+.auth-card h2{font-size:1.1rem;font-weight:700;margin-bottom:4px;}
+.auth-card .sub{font-size:0.78rem;color:var(--txt2);margin-bottom:1.6rem;}
+.access-note{background:rgba(245,166,35,0.08);border:1px solid rgba(245,166,35,0.2);border-radius:10px;padding:0.85rem 1rem;margin-bottom:1.2rem;font-size:0.75rem;color:#fde68a;line-height:1.55;}
+.access-note strong{color:var(--amber);}
+</style>
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-brand">
+    <div class="sup">// consistency os</div>
+    <h1><em>Consistency</em>OS</h1>
+    <div class="tagline">Build habits. Track progress. Stay consistent.</div>
+  </div>
+
+  <div class="auth-card">
+    <h2>Welcome back 👋</h2>
+    <div class="sub">Sign in to your account to continue.</div>
+
+    <div class="access-note">
+      🔒 <strong>Invite-only access.</strong> This app is private. Only accounts created by the admin can log in. Contact the admin if you need access.
+    </div>
+
+    <div class="fld">
+      <label>Email Address</label>
+      <input type="email" id="lEmail" placeholder="you@example.com" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <div class="fld">
+      <label>Password</label>
+      <input type="password" id="lPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <div id="lErr" class="auth-err hidden"></div>
+    <button class="btn-p" onclick="doLogin()">Sign In →</button>
+
+    <div style="text-align:center;margin-top:1.2rem;font-size:0.74rem;color:var(--txt3)">
+      Admin? <a href="admin.html" style="color:var(--cyan);text-decoration:none">Go to Admin Panel →</a>
+    </div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script>
+// If already logged in, go to app
+window.onload = () => {
+  if (getUser()) window.location.href = 'index.html';
+};
+</script>
+</body>
+</html>

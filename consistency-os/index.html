@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ConsistencyOS — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="css/app.css"/>
+</head>
+<body>
+
+<!-- ── TOP BAR ── -->
+<div class="topbar">
+  <div class="topbar-l">
+    <span class="tb-sup">// consistency os</span>
+    <span class="tb-logo"><span class="glow">Consistency</span>OS</span>
+  </div>
+  <div class="topbar-r">
+    <div class="streak-pill">🔥 <span id="topStreak">0</span></div>
+    <div class="day-badge normal" id="dayBadge">⚡ Hustle Day</div>
+    <div class="upill">
+      <div class="uavatar" id="uAv">U</div>
+      <span class="uname" id="uName">User</span>
+    </div>
+    <button class="logout" onclick="doLogout()">Sign out</button>
+  </div>
+</div>
+
+<!-- ── NAV ── -->
+<div class="nav">
+  <button class="nbtn on" onclick="goTab('today',this)"><span class="ni">⚡</span>Today</button>
+  <button class="nbtn" onclick="goTab('timer',this)"><span class="ni">⏱</span>Study Timer</button>
+  <button class="nbtn" onclick="goTab('weekly',this)"><span class="ni">📊</span>Weekly</button>
+  <button class="nbtn" onclick="goTab('review',this)"><span class="ni">📝</span>Weekly Review<span class="notif-dot" id="reviewDot"></span></button>
+  <button class="nbtn" onclick="goTab('monthly',this)"><span class="ni">📅</span>Monthly</button>
+  <button class="nbtn" onclick="goTab('insights',this)"><span class="ni">🔭</span>Insights</button>
+  <button class="nbtn" onclick="goTab('notes',this)"><span class="ni">📔</span>Notes</button>
+  <button class="nbtn" onclick="goTab('chat',this)"><span class="ni">🤖</span>AI Coach</button>
+</div>
+
+<div class="main">
+
+  <!-- ── TODAY ── -->
+  <div id="view-today" class="view on">
+    <div class="shd"><div class="stag">// daily execution</div><h2>Today's Mission</h2><p id="todayDateTxt"></p></div>
+    <div id="specialBanner"></div>
+    <div class="srow">
+      <div class="sc"><div class="slbl">Today Score</div><div class="sval ac" id="s1">0%</div><div class="ssub" id="s1b">0/5 done</div></div>
+      <div class="sc"><div class="slbl">Current Streak</div><div class="sval aa" id="s2">0</div><div class="ssub">days 🔥</div></div>
+      <div class="sc"><div class="slbl">Weekly Avg</div><div class="sval ap" id="s3">0%</div><div class="ssub">last 7 days</div></div>
+      <div class="sc"><div class="slbl">Study Today</div><div class="sval ag" id="s4">0m</div><div class="ssub">logged</div></div>
+    </div>
+    <div class="hgrid" id="habitGrid"></div>
+    <div class="cc" style="margin-bottom:1.1rem">
+      <div class="ct">28-Day Heatmap</div><div class="cs">completion intensity</div>
+      <div class="hml"><div class="hmll">S</div><div class="hmll">M</div><div class="hmll">T</div><div class="hmll">W</div><div class="hmll">T</div><div class="hmll">F</div><div class="hmll">S</div></div>
+      <div class="hmw" id="hmGrid"></div>
+    </div>
+    <div class="cc">
+      <div class="ct">All-Time Habit Rates</div><div class="cs">percentage across all tracked days</div>
+      <div class="pl" id="pbars"></div>
+    </div>
+  </div>
+
+  <!-- ── TIMER ── -->
+  <div id="view-timer" class="view">
+    <div class="shd"><div class="stag">// deep focus</div><h2>Study Timer</h2><p>Set duration, lock in, build your deep work habit.</p></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.1rem">
+      <div class="timer-card">
+        <div class="tmr-hd"><div><div style="font-family:JetBrains Mono,monospace;font-size:0.58rem;color:var(--cyan);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:2px">// focus engine</div><div style="font-size:0.95rem;font-weight:700">Session Timer</div></div><div class="tmr-mode" id="tmrMode">READY</div></div>
+        <div class="tmr-set"><label>HRS</label><input type="number" id="tH" value="2" min="0" max="8"/><label>MIN</label><input type="number" id="tM" value="0" min="0" max="59"/></div>
+        <div class="tmr-circle">
+          <svg class="tmr-svg" width="150" height="150" viewBox="0 0 150 150"><circle class="tmr-bg" cx="75" cy="75" r="66"/><circle class="tmr-prog" id="tRing" cx="75" cy="75" r="66"/></svg>
+          <div class="tmr-inner"><div class="tmr-time" id="tDisp">02:00:00</div><div class="tmr-lbl" id="tLbl">set & start</div></div>
+        </div>
+        <div class="tmr-ctrls">
+          <button class="tbtn tbtn-s" id="tStartBtn" onclick="tStart()">▶ Start</button>
+          <button class="tbtn tbtn-p" id="tPauseBtn" onclick="tPause()" style="display:none">⏸ Pause</button>
+          <button class="tbtn tbtn-r" onclick="tReset()">↺ Reset</button>
+        </div>
+        <div class="tmr-sdots" id="sDots"></div>
+        <div class="tmr-insight" id="tInsight">🎯 Set duration above and press <strong>Start</strong>.</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.9rem">
+        <div class="cc"><div class="ct">Today's Sessions</div><div class="cs">completed today</div><div id="sLog"><div style="font-family:JetBrains Mono,monospace;font-size:0.68rem;color:var(--txt3);padding:6px 0">No sessions yet. Start one! 🚀</div></div></div>
+        <div class="cc"><div class="ct">Weekly Study Hours</div><div class="cs">hours per day this week</div><div class="cw h200"><canvas id="swChart"></canvas></div></div>
+        <div class="cc">
+          <div class="ct">Timer Stats</div><div class="cs">your focus performance</div>
+          <div style="display:flex;flex-direction:column;gap:7px">
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem"><span>Total Sessions</span><span class="mono" id="ti1" style="color:var(--cyan)">0</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem"><span>Total Time</span><span class="mono" id="ti2" style="color:var(--cyan)">0h 0m</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem"><span>Best Session</span><span class="mono" id="ti3" style="color:var(--amber)">—</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem"><span>Daily Average</span><span class="mono" id="ti4" style="color:var(--green)">0m</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── WEEKLY ── -->
+  <div id="view-weekly" class="view">
+    <div class="shd"><div class="stag">// 7-day window</div><h2>Weekly Performance</h2></div>
+    <div class="cgrid">
+      <div class="cc"><div class="ct">Daily Completion %</div><div class="cs">this week</div><div class="cw h240"><canvas id="wBar"></canvas></div></div>
+      <div class="cc"><div class="ct">Habit Distribution</div><div class="cs">completions this week</div><div class="cw h240"><canvas id="wPie"></canvas></div></div>
+      <div class="cc wide"><div class="ct">Habit Trend Lines</div><div class="cs">each habit over 7 days</div><div class="cw h260"><canvas id="wLine"></canvas></div></div>
+    </div>
+  </div>
+
+  <!-- ── WEEKLY REVIEW ── -->
+  <div id="view-review" class="view">
+    <div class="shd"><div class="stag">// performance analysis</div><h2>Weekly Review</h2><p>Analyze last week — what worked, what didn't, and what to change.</p></div>
+    <div class="wr-card">
+      <div class="wr-hd">
+        <div><h3>📊 Last Week's Data (Mon–Sun)</h3><div style="font-size:0.76rem;color:var(--txt2);margin-top:2px" id="wrDateRange">—</div></div>
+        <button class="wr-gen-btn" id="wrGenBtn" onclick="generateWeeklyReview()">✨ Generate AI Review</button>
+      </div>
+      <div class="wr-grid">
+        <div class="wr-col good"><h4>✅ What Went Well</h4><div id="wrGood"></div></div>
+        <div class="wr-col bad"><h4>❌ What Struggled</h4><div id="wrBad"></div></div>
+        <div class="wr-col next"><h4>🎯 Next Week's Focus</h4><div id="wrNext"></div></div>
+      </div>
+      <div class="wr-ai-block" id="wrAiBlock" style="display:none">
+        <div class="tag">// AI-generated coaching note</div>
+        <div class="wr-ai-text" id="wrAiText"></div>
+      </div>
+    </div>
+    <div class="cgrid">
+      <div class="cc"><div class="ct">Last Week vs This Week</div><div class="cs">habit completion comparison</div><div class="cw h240"><canvas id="wrCompChart"></canvas></div></div>
+      <div class="cc"><div class="ct">Habit Breakdown</div><div class="cs">last 7 days rate</div><div class="cw h240"><canvas id="wrHabChart"></canvas></div></div>
+    </div>
+  </div>
+
+  <!-- ── MONTHLY ── -->
+  <div id="view-monthly" class="view">
+    <div class="shd"><div class="stag">// 30-day view</div><h2>Monthly Overview</h2></div>
+    <div class="cgrid">
+      <div class="cc wide"><div class="ct">Monthly Completion Trend</div><div class="cs">daily % this month</div><div class="cw h240"><canvas id="mArea"></canvas></div></div>
+      <div class="cc"><div class="ct">Habit Radar</div><div class="cs">monthly consistency</div><div class="cw h300"><canvas id="mRadar"></canvas></div></div>
+      <div class="cc">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.9rem">
+          <div><div class="ct" id="calTitle">Month</div><div class="cs">click to navigate</div></div>
+          <div style="display:flex;gap:6px">
+            <button onclick="calNav(-1)" style="background:var(--s3);border:1px solid var(--b2);color:var(--txt);border-radius:7px;padding:4px 10px;cursor:pointer;font-size:0.9rem">‹</button>
+            <button onclick="calNav(1)" style="background:var(--s3);border:1px solid var(--b2);color:var(--txt);border-radius:7px;padding:4px 10px;cursor:pointer;font-size:0.9rem">›</button>
+          </div>
+        </div>
+        <div class="cal-hd"><div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div></div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── INSIGHTS ── -->
+  <div id="view-insights" class="view">
+    <div class="shd"><div class="stag">// data science</div><h2>Insights</h2><p>Deep analysis of your consistency patterns.</p></div>
+    <div class="icards-grid" id="icards"></div>
+    <div class="cgrid" style="margin-top:1.1rem">
+      <div class="cc"><div class="ct">Best Day of Week</div><div class="cs">average completion by day</div><div class="cw h240"><canvas id="dowC"></canvas></div></div>
+      <div class="cc"><div class="ct">Habit Streaks</div><div class="cs">current vs best</div><div class="cw h240"><canvas id="stkC"></canvas></div></div>
+      <div class="cc wide">
+        <div class="ct">30-Day Habit Matrix</div><div class="cs">each row = one habit, each cell = one day</div>
+        <div class="dhm-wrap"><div id="dhm"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── NOTES ── -->
+  <div id="view-notes" class="view">
+    <div class="shd"><div class="stag">// knowledge base</div><h2>Notes</h2><p>Organize your learning and ideas.</p></div>
+    <div class="notes-layout">
+      <div class="notebooks-panel">
+        <div class="nb-hd"><h3>Notebooks</h3><button class="nb-add-btn" onclick="showNbForm()">+</button></div>
+        <div id="nb-new-form" class="nb-new-form hidden">
+          <input type="text" id="nbNameIn" placeholder="Notebook name…" onkeydown="if(event.key==='Enter')saveNb()"/>
+          <div class="emoji-row" id="emojiRow"></div>
+          <div class="nb-form-btns"><button class="nbfb-save" onclick="saveNb()">Save</button><button class="nbfb-cancel" onclick="hideNbForm()">Cancel</button></div>
+        </div>
+        <div id="nbList"></div>
+      </div>
+      <div class="notes-editor" id="notesEditor">
+        <div class="ne-empty"><div class="eico">📔</div><p>Select a notebook.</p></div>
+      </div>
+    </div>
+    <!-- Note Modal -->
+    <div id="noteModal" class="modal-overlay hidden">
+      <div class="modal-box">
+        <div class="modal-hd"><h3 id="modalTitle">New Note</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+        <div class="fld"><label>Title</label><input type="text" id="mNoteTitle" placeholder="Note title…"/></div>
+        <div class="fld"><label>Content</label><textarea id="mNoteBody" rows="8" placeholder="Write your note…" style="width:100%;background:var(--s2);border:1px solid var(--b2);border-radius:9px;padding:10px 13px;color:var(--txt);font-family:Outfit,sans-serif;font-size:0.86rem;resize:vertical;outline:none;line-height:1.6"></textarea></div>
+        <div class="fld"><label>Tags</label><input type="text" id="mNoteTags" placeholder="e.g. react, dsa, tips…"/></div>
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <button class="btn-p" onclick="saveNote()">Save Note</button>
+          <button onclick="closeModal()" style="flex:1;padding:11px;background:var(--s3);border:1px solid var(--b2);border-radius:9px;color:var(--txt);cursor:pointer;font-family:Outfit,sans-serif;font-weight:600">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CHAT ── -->
+  <div id="view-chat" class="view">
+    <div class="shd"><div class="stag">// AI coach</div><h2>AI Coach</h2><p>Your personal consistency coach powered by Claude.</p></div>
+    <div style="display:grid;grid-template-columns:1fr 320px;gap:1.1rem;align-items:start">
+      <div class="chat-wrap">
+        <div class="cmsgs" id="cmsgs">
+          <div class="cmsg ai"><div class="cbub">Hey! I'm your ConsistencyOS AI Coach 🎯 I have access to all your habit data and can give you personalized insights. What's on your mind?</div><div class="ctime">now</div></div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="cInput" class="cinput" placeholder="Ask about your habits, get advice…" onkeydown="chatKD(event)"/>
+          <button id="cSend" onclick="sendChat()" class="csend">Send ↑</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.9rem">
+        <div class="cc"><div class="ct">Live Context</div><div class="cs">what the AI sees</div><div id="cctxBody"></div></div>
+        <div class="cc"><div class="ct">Quick Prompts</div><div class="cs">tap to ask</div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <button class="qp-btn" onclick="qp('How am I doing this week?')">📊 How am I doing this week?</button>
+            <button class="qp-btn" onclick="qp('What should I focus on today?')">🎯 What should I focus on today?</button>
+            <button class="qp-btn" onclick="qp('Which habit needs the most work?')">⚠️ Weakest habit analysis</button>
+            <button class="qp-btn" onclick="qp('Give me a motivational message based on my data.')">🔥 Motivate me with my data</button>
+            <button class="qp-btn" onclick="qp('What patterns do you see in my data?')">🔭 Pattern recognition</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script src="js/timer.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/notes.js"></script>
+<script src="js/chat.js"></script>
+<script>
+// Guard: redirect to login if not authenticated
+window.onload = () => {
+  const u = getUser();
+  if (!u) { window.location.href = 'login.html'; return; }
+  boot();
+  if (window.Notification && Notification.permission === 'default') Notification.requestPermission();
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
